@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolo — Hindi to English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf5,#1a1010);--ink:light-dark(#1d1412,#f6ece6);--soft:light-dark(#6b5650,#c4b0a8);--red:light-dark(#d9361e,#f0603f);--band:light-dark(#d9361e,#5a1a10);--card:light-dark(#ffffff,#241614);--line:light-dark(#f0ddd4,#3d2520);--teal:light-dark(#0b6e6e,#4fc9c4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:28px 0 84px}
+header h1{font:800 clamp(34px,7vw,52px)/1.05 Mukta,sans-serif;margin:0}
+header h1 span{font-family:'Tiro Devanagari Hindi',serif;font-weight:400}
+header p{margin:8px 0 0;max-width:36em;opacity:.92}
+main{margin-top:-60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgb(0 0 0 / .08)}
+.lab{font-size:14px;font-weight:600;color:var(--soft);margin:0 0 6px}
+textarea,input{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);color:var(--ink);font:16px Mukta,sans-serif}
+textarea{min-height:110px;resize:vertical;font:20px/1.5 'Tiro Devanagari Hindi',Mukta,serif}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 6px 18px rgb(217 54 30 / .35)}
+#mic svg{width:32px;height:32px}
+#mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(217 54 30 / .55)}100%{box-shadow:0 0 0 22px rgb(217 54 30 / 0)}}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.5}
+#status{font-size:15px;color:var(--soft);flex:1 1 180px}
+.err{color:var(--red)!important}
+.out{margin-top:18px;border-top:2px dashed var(--line);padding-top:16px}
+#eng{font:600 clamp(22px,4.5vw,30px)/1.3 Mukta,sans-serif;margin:0}
+#eng.empty{color:var(--soft);font-weight:400;font-size:19px}
+.idioms{margin-top:14px;display:grid;gap:10px}
+.idiom{border-left:4px solid var(--teal);background:light-dark(#eef8f7,#16302f);border-radius:0 12px 12px 0;padding:10px 14px}
+.idiom b{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;font-size:19px;display:block}
+.idiom span{display:block}
+details{margin-top:18px;font-size:15px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details p{color:var(--soft);margin:4px 0 10px}
+.ex{margin:34px auto 48px}
+.ex h2{font:800 24px/1.1 Mukta,sans-serif;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:18px 'Tiro Devanagari Hindi',Mukta,serif}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1><span>बोलो</span> → Speak</h1>
+  <p>Tap the mic, speak in Hindi, and get the English meaning. Muhavare are translated by what they mean, not word for word.</p>
+</div></header>
+
+<main class="wrap">
+  <section class="card">
+    <p class="lab">Hindi</p>
+    <textarea id="hi" placeholder="लो गई भैंस पानी में…"></textarea>
+    <div class="row">
+      <button id="mic" aria-label="Start speaking"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"/></svg></button>
+      <button id="go" class="btn">Translate</button>
+      <button id="clr" class="btn ghost">Clear</button>
+      <span id="status" aria-live="polite">Tap the mic and speak in Hindi.</span>
+    </div>
+    <div class="out">
+      <p class="lab">English</p>
+      <p id="eng" class="empty">Your English translation will appear here.</p>
+      <div id="idioms" class="idioms"></div>
+    </div>
+    <details>
+      <summary>Smarter translation (optional)</summary>
+      <p>Without a key, the page understands the muhavare in its built-in list and uses Google Translate for the rest. Add a free Google Gemini API key (from aistudio.google.com/apikey) and it will understand any idiom, slang or Hinglish. The key stays saved in this browser only.</p>
+      <input id="key" type="password" placeholder="Paste Gemini API key" autocomplete="off">
+      <div class="row"><button id="save" class="btn ghost">Save key</button><button id="del" class="btn ghost">Remove key</button></div>
+    </details>
+  </section>
+</main>
+
+<section class="wrap ex">
+  <h2>Try a muhavra</h2>
+  <div class="chips" id="chips"></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const hi=$('hi'),eng=$('eng'),idi=$('idioms'),st=$('status'),mic=$('mic'),go=$('go');
+
+// Built-in muhavare: [Hindi phrase (core words), meaning]
+const IDIOMS=[
+['गई भैंस पानी में','everything got ruined'],
+['नाच न जाने आंगन टेढ़ा','he blames the circumstances for his own lack of skill'],
+['दाल में कुछ काला है','something is fishy'],
+['पूरी दाल ही काली है','the whole thing is crooked'],
+['चिड़िया चुग गई खेत','there is no use regretting it now'],
+['ऊंट के मुंह में जीरा','far too little to make any difference'],
+['नाक कटवा दी','brought shame on me'],
+['नाक कट गई','I was disgraced'],
+['नानी याद आ गई','had a really hard time'],
+['आंखों का तारा','the apple of my eye'],
+['अपने मुंह मियां मिट्ठू','blowing one\'s own trumpet'],
+['आसमान से गिरा खजूर में अटका','out of the frying pan into the fire'],
+['उल्टा चोर कोतवाल को डांटे','the guilty one is blaming others'],
+['एक अनार सौ बीमार','too many people after one thing'],
+['घर की मुर्गी दाल बराबर','what we have at home is never valued'],
+['जिसकी लाठी उसकी भैंस','might is right'],
+['बंदर क्या जाने अदरक का स्वाद','some people can\'t appreciate the value of good things'],
+['अधजल गगरी छलकत जाए','empty vessels make the most noise'],
+['थोथा चना बाजे घना','empty vessels make the most noise'],
+['दूर के ढोल सुहावने','the grass is always greener on the other side'],
+['नौ दो ग्यारह','ran away'],
+['आग बबूला','furious'],
+['हाथ धोकर पीछे पड़','went all out after'],
+['हाथ धो कर पीछे पड़','went all out after'],
+['तारे गिन','could not sleep at all'],
+['कान भर','poisoned someone\'s mind'],
+['मुंह में पानी आ गया','my mouth started watering'],
+['अंगूर खट्टे हैं','sour grapes'],
+['जले पर नमक','rubbing salt in the wound'],
+['दिन में तारे दिखा','gave a really tough time'],
+['ईद का चांद','someone who is rarely seen'],
+['गागर में सागर','a lot said in very few words'],
+['सिर पर चढ़ा','spoiled by giving too much freedom'],
+['पानी पानी हो गया','was deeply ashamed'],
+['हक्का बक्का','stunned'],
+['बाल बाल बच','had a very narrow escape'],
+['चार चांद लगा','made it even better'],
+['भैंस के आगे बीन बजा','wasting effort on someone who won\'t understand'],
+['खोदा पहाड़ निकली चुहिया','a lot of effort for a tiny result'],
+['सौ सुनार की एक लोहार की','one strong blow beats many small ones'],
+['ढाक के तीन पात','nothing changed, back to square one'],
+['मुंह की खा','suffered a humiliating defeat'],
+['होश उड़ गए','was completely shocked'],
+['कमर कस','got fully prepared'],
+['सांप भी मर जाए और लाठी भी न टूटे','get the job done without any loss'],
+['जैसी करनी वैसी भरनी','you reap what you sow'],
+['अक्ल पर पत्थर पड़','lost all good sense'],
+['आंख में धूल झोंक','tricked someone'],
+['हवाई किले बना','daydreaming about impossible things'],
+['आटे में नमक','a very small amount'],
+['तिल का ताड़','making a mountain out of a molehill'],
+['उंगली पर नचा','controlling someone completely'],
+['गड़े मुर्दे उखाड़','bringing up old matters again'],
+['लोहे के चने चबा','facing great difficulty'],
+['अपना उल्लू सीधा','looking out only for one\'s own interest'],
+['आम के आम गुठलियों के दाम','double benefit'],
+['मुंह में राम बगल में छुरी','a friend on the outside, an enemy inside']
+];
+const norm=s=>s.normalize('NFC').replace(/\u093C/g,'').replace(/\u0901/g,'\u0902').replace(/[।,.!?"'‘’“”]/g,' ').replace(/\s+/g,' ').trim();
+const IDX=IDIOMS.map(([h,m])=>({h,m,re:new RegExp(norm(h).split(' ').join('\\s*'),'g')}));
+
+const examples=['लो गई भैंस पानी में','नाच न जाने आंगन टेढ़ा','दाल में कुछ काला है','मेरी तो नानी याद आ गई','अब पछताए होत क्या जब चिड़िया चुग गई खेत','उसने तो मेरी नाक कटवा दी'];
+$('chips').innerHTML=examples.map((e,i)=>`<button class="chip" data-i="${i}">${e}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){hi.value=examples[b.dataset.i];translate()}});
+
+function setStatus(t,err){st.textContent=t;st.classList.toggle('err',!!err)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(english,list){
+  eng.classList.remove('empty');eng.textContent=english;
+  idi.innerHTML=list.map(m=>`<div class="idiom"><b>${esc(m.phrase)}</b><span>Means: ${esc(m.meaning)}</span></div>`).join('');
+}
+
+const getKey=()=>{try{return localStorage.getItem('bolo_key')||''}catch{return''}};
+$('key').value=getKey()?'••••••••':'';
+$('save').onclick=()=>{const v=$('key').value.trim();if(!v||v.startsWith('•'))return;try{localStorage.setItem('bolo_key',v)}catch{}$('key').value='••••••••';setStatus('Key saved. Translations will now use Gemini.')};
+$('del').onclick=()=>{try{localStorage.removeItem('bolo_key')}catch{}$('key').value='';setStatus('Key removed.')};
+
+async function viaGemini(text,key){
+  const prompt=`You are an expert Hindi-to-English interpreter. Input is spoken Hindi (Devanagari, Hinglish or mixed, maybe with speech-recognition errors). Translate into natural, fluent English that conveys the real MEANING and tone. NEVER translate muhavare, lokoktiyan or idioms word for word; give what they actually mean. Example: "लो गई भैंस पानी में" -> "Everything got ruined." Return JSON only: {"english":"...","idioms":[{"phrase":"idiom from input","meaning":"what it means"}]}\n\nInput:\n${text}`;
+  for(const model of ['gemini-2.5-flash','gemini-flash-latest']){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})});
+    if(r.status===404)continue;
+    if(!r.ok)throw new Error('gemini '+r.status);
+    const d=await r.json();
+    const j=JSON.parse(d.candidates[0].content.parts[0].text);
+    return{english:j.english||'',idioms:Array.isArray(j.idioms)?j.idioms:[]};
+  }
+  throw new Error('gemini model');
+}
+
+async function gTranslate(text){
+  const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q='+encodeURIComponent(text));
+  if(!r.ok)throw new Error('gt '+r.status);
+  const d=await r.json();
+  return d[0].map(x=>x[0]).join('');
+}
+
+async function viaFree(text){
+  let t=norm(text);const found=[];
+  for(const it of IDX){
+    it.re.lastIndex=0;
+    if(it.re.test(t)){found.push({phrase:it.h,meaning:it.m});it.re.lastIndex=0;t=t.replace(it.re,' ‹'+found.length+'› ')}
+  }
+  // whole sentence is basically the idiom -> give the meaning directly
+  const filler=new Set(['लो','अब','तो','यार','अरे','भाई','बस','पछताए','होत','क्या','जब','मेरी','मेरा','मेरे','उसकी','उसका','उसके','उसने','मेरी','हमारी','सबकी','की','का','के','ही','दी','है','था','थी','हो','गई']);
+  const rest=t.replace(/‹\d+›/g,' ').split(' ').filter(w=>w&&!filler.has(w));
+  if(found.length&&rest.length===0){
+    const s=found.map(f=>f.meaning).join('; ');
+    return{english:s.charAt(0).toUpperCase()+s.slice(1)+'.',idioms:found};
+  }
+  const withMeanings=t.replace(/‹(\d+)›/g,(_,n)=>found[n-1].meaning);
+  return{english:await gTranslate(withMeanings),idioms:found};
+}
+
+let busy=false;
+async function translate(){
+  const text=hi.value.trim();
+  if(!text){setStatus('Say or type something in Hindi first.',true);return}
+  if(busy)return;busy=true;go.disabled=true;setStatus('Translating…');
+  try{
+    const key=getKey();let res;
+    if(key){try{res=await viaGemini(text,key)}catch(e){res=await viaFree(text);setStatus('Gemini key didn’t work, used the built-in translator.',true)}}
+    else res=await viaFree(text);
+    show(res.english,res.idioms);
+    if(!st.classList.contains('err'))setStatus('Done. Tap the mic to say something else.');
+  }catch(e){setStatus('Couldn’t translate. Check your internet and try again.',true)}
+  finally{busy=false;go.disabled=false}
+}
+go.onclick=translate;
+$('clr').onclick=()=>{hi.value='';eng.textContent='Your English translation will appear here.';eng.classList.add('empty');idi.innerHTML='';setStatus('Tap the mic and speak in Hindi.')};
+
+// Speech recognition (Chrome / Edge / Samsung Internet / Safari)
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,on=false,base='',finalText='';
+if(!SR){setStatus('Voice input isn’t supported in this browser. Open this page in Chrome.',true)}
+mic.onclick=()=>{
+  if(!SR)return;
+  if(on){rec.stop();return}
+  rec=new SR();rec.lang='hi-IN';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  base=hi.value.trim()?hi.value.trim()+' ':'';finalText='';
+  rec.onstart=()=>{on=true;mic.classList.add('on');mic.setAttribute('aria-label','Stop speaking');setStatus('Listening… speak in Hindi, tap again when done.')};
+  rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalText+=r[0].transcript+' ';else interim+=r[0].transcript}hi.value=(base+finalText+interim).trim()};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')setStatus('Microphone blocked. Allow mic access for this site in browser settings.',true);else if(e.error==='no-speech')setStatus('Didn’t hear anything. Tap the mic and try again.',true);else setStatus('Mic error: '+e.error,true)};
+  rec.onend=()=>{on=false;mic.classList.remove('on');mic.setAttribute('aria-label','Start speaking');if(hi.value.trim()&&!st.classList.contains('err'))translate()};
+  try{rec.start()}catch{setStatus('Couldn’t start the mic. Try again.',true)}
+};
+}
+</script>
+</body>
+</html>
